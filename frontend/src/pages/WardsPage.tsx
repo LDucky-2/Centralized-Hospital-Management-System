@@ -32,7 +32,7 @@ export default function WardsPage() {
         <Button htmlType="submit">Assign nurse</Button>
       </Form>
       <Form layout="inline" onFinish={assignPatient} style={{ marginBottom: 16 }}>
-        <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="Patient UUID" /></Form.Item>
+        <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="8-digit Patient ID" /></Form.Item>
         <Form.Item name="ward_id" rules={[{ required: true }]}><Input placeholder="Ward UUID" /></Form.Item>
         <Form.Item name="bed_room" rules={[{ required: true }]}><Input placeholder="Bed/room" /></Form.Item>
         <Button type="primary" htmlType="submit">Assign patient</Button>

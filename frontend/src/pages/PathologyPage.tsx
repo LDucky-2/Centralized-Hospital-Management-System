@@ -15,7 +15,7 @@ export default function PathologyPage() {
     <Card>
       <Typography.Title level={2}>Pathology</Typography.Title>
       <Form layout="inline" onFinish={create} style={{ marginBottom: 16 }}>
-        <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="Patient UUID" /></Form.Item>
+        <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="8-digit Patient ID" /></Form.Item>
         <Form.Item name="test_name" rules={[{ required: true }]}><Input placeholder="Placeholder Test 1" /></Form.Item>
         <Form.Item name="billing_status" initialValue="UNPAID"><Select options={[{ label: "Unpaid", value: "UNPAID" }, { label: "Paid", value: "PAID" }]} /></Form.Item>
         <Button htmlType="submit">Publish placeholder</Button>

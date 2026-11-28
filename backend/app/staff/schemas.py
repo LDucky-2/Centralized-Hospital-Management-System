@@ -26,3 +26,8 @@ class StaffRead(SQLModel):
     login_id: str
     role: AccountRole
     state: AccountState
+
+
+class AssistantAssignmentUpdate(SQLModel):
+    assistant_id: str
+    doctor_id: str

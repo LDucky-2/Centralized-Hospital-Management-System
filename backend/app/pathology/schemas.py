@@ -1,8 +1,7 @@
-from uuid import UUID
 from sqlmodel import SQLModel
 
 
 class PathologyPlaceholderCreate(SQLModel):
-    patient_id: UUID
+    patient_id: str
     test_name: str
     billing_status: str = "UNPAID"

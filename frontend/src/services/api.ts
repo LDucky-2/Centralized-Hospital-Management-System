@@ -138,6 +138,9 @@ export const apiService = {
   getStaff: () => request<unknown[]>(STAFF),
   createStaff: (data: unknown) => post<unknown>(STAFF, data),
   updateStaff: (id: string, data: unknown) => patch<unknown>(`${STAFF}/${id}`, data),
+  getAssistantAssignments: () => request<unknown[]>(`${STAFF}/assignments/assistants`),
+  assignAssistant: (assistantId: string, doctorId: string) =>
+    post<unknown>(`${STAFF}/assignments/assistants`, { assistant_id: assistantId, doctor_id: doctorId }),
   getAudit: () => request<unknown[]>(AUDIT),
   getAppointments: (doctorId: string, date: string) =>
     request<unknown[]>(`${APPOINTMENTS}/doctor/${doctorId}?appointment_date=${date}`),

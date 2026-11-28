@@ -18,7 +18,7 @@ export default function PrescriptionsPage() {
       <Typography.Title level={2}>Prescriptions</Typography.Title>
       {["DOCTOR", "WARD_DOCTOR", "IT_ADMIN"].includes(account?.role ?? "") && (
         <Form layout="inline" onFinish={create} style={{ marginBottom: 16 }}>
-          <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="Patient UUID" /></Form.Item>
+          <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="8-digit Patient ID" /></Form.Item>
           <Button htmlType="submit">Create placeholder</Button>
         </Form>
       )}

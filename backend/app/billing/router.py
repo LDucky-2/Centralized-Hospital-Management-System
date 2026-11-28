@@ -10,6 +10,7 @@ from app.billing.models import Bill, BillStatus
 from app.billing.schemas import BillCreate, BillUpdate
 from app.database import SessionDep
 from app.errors import BadRequestError, ForbiddenError
+from app.patients.repository import PatientRepository
 
 
 router = APIRouter(prefix="/api/v1/billing", tags=["billing"])
@@ -36,8 +37,9 @@ def test_items(account: CurrentAccount):
 def create_bill(data: BillCreate, account: CurrentAccount, session: SessionDep):
     if account.role not in {AccountRole.ACCOUNTANT, AccountRole.PHARMACY_STAFF, AccountRole.IT_ADMIN}:
         raise ForbiddenError("Access denied")
+    patient = PatientRepository(session).resolve_identifier(data.patient_id)
     bill = Bill(
-        patient_id=data.patient_id,
+        patient_id=patient.id,
         accountant_id=account.id if account.role == AccountRole.ACCOUNTANT else None,
         created_by_id=account.id,
         line_items=data.line_items,

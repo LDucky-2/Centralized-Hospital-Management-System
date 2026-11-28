@@ -26,13 +26,13 @@ export default function ReportsPage() {
       <Typography.Title level={2}>Reports</Typography.Title>
       {["DOCTOR", "IT_ADMIN"].includes(account?.role ?? "") && (
         <Form layout="inline" onFinish={create} style={{ marginBottom: 16 }}>
-          <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="Patient UUID" /></Form.Item>
+          <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="8-digit Patient ID" /></Form.Item>
           <Button htmlType="submit">Create medical placeholder</Button>
         </Form>
       )}
       {["PATIENT", "IT_ADMIN"].includes(account?.role ?? "") && (
         <Form layout="inline" onFinish={external} style={{ marginBottom: 16 }}>
-          {account?.role === "IT_ADMIN" && <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="Patient UUID" /></Form.Item>}
+          {account?.role === "IT_ADMIN" && <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="8-digit Patient ID" /></Form.Item>}
           <Button htmlType="submit">Create external placeholder</Button>
         </Form>
       )}

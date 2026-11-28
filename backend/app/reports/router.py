@@ -10,6 +10,7 @@ from app.errors import ForbiddenError
 from app.reports.models import ExternalReportPlaceholder, MedicalReportPlaceholder
 from app.reports.schemas import ReportPlaceholderCreate
 from app.wards.models import WardAssignment, WardNurseAssignment
+from app.patients.repository import PatientRepository
 
 
 router = APIRouter(prefix="/api/v1/reports", tags=["reports"])
@@ -19,7 +20,10 @@ router = APIRouter(prefix="/api/v1/reports", tags=["reports"])
 def create_medical_report(data: ReportPlaceholderCreate, account: CurrentAccount, session: SessionDep):
     if account.role not in {AccountRole.DOCTOR, AccountRole.IT_ADMIN}:
         raise ForbiddenError("Access denied")
-    report = MedicalReportPlaceholder(patient_id=data.patient_id, creator_id=account.id)
+    if not data.patient_id:
+        raise ForbiddenError("Patient ID is required")
+    patient = PatientRepository(session).resolve_identifier(data.patient_id)
+    report = MedicalReportPlaceholder(patient_id=patient.id, creator_id=account.id)
     session.add(report)
     session.commit()
     session.refresh(report)
@@ -55,9 +59,12 @@ def list_medical_reports(account: CurrentAccount, session: SessionDep):
 def create_external_report(data: ReportPlaceholderCreate, account: CurrentAccount, session: SessionDep):
     if account.role not in {AccountRole.PATIENT, AccountRole.IT_ADMIN}:
         raise ForbiddenError("Access denied")
-    patient_id = data.patient_id
+    patient_id = None
     if account.role == AccountRole.PATIENT:
         patient_id = account.patient_id
+    elif data.patient_id:
+        patient = PatientRepository(session).resolve_identifier(data.patient_id)
+        patient_id = patient.id
     if patient_id is None:
         raise ForbiddenError("Patient record not found")
     report = ExternalReportPlaceholder(patient_id=patient_id, creator_id=account.id)

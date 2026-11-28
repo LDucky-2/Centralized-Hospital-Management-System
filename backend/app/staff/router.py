@@ -9,7 +9,12 @@ from app.auth.models import Account
 from app.rbac.permissions import Permission
 from app.staff.dependencies import StaffServiceDep
 from app.staff.schemas import StaffCreate, StaffRead, StaffUpdate
+from app.staff.schemas import AssistantAssignmentUpdate
+from app.staff.models import AssistantAssignment
+from app.auth.models import AccountRole
+from sqlmodel import select
 from app.activity.recorder import write_audit
+from app.errors import NotFoundError
 
 
 router = APIRouter(prefix="/api/v1/staff", tags=["staff"])
@@ -44,6 +49,55 @@ def list_staff(_account: ITAccount, service: StaffServiceDep) -> list[StaffRead]
         StaffRead(id=str(account.id), login_id=account.login_id, role=account.role, state=account.state)
         for account in service.list()
     ]
+
+
+@router.get("/assignments/assistants")
+def list_assistant_assignments(_account: ITAccount, service: StaffServiceDep) -> list[dict]:
+    session = service.repository.session
+    assignments = session.exec(select(AssistantAssignment)).all()
+    return [
+        {
+            "assistant_id": str(assignment.assistant_id),
+            "doctor_id": str(assignment.doctor_id),
+        }
+        for assignment in assignments
+    ]
+
+
+@router.post("/assignments/assistants")
+def assign_assistant(
+    data: AssistantAssignmentUpdate,
+    request: Request,
+    actor: ITAccount,
+    service: StaffServiceDep,
+) -> dict:
+    assistant = service.repository.get(UUID(data.assistant_id))
+    doctor = service.repository.get(UUID(data.doctor_id))
+    if assistant is None or assistant.role != AccountRole.ASSISTANT:
+        raise NotFoundError("Assistant account not found")
+    if doctor is None or doctor.role != AccountRole.DOCTOR:
+        raise NotFoundError("Doctor account not found")
+    session = service.repository.session
+    existing = session.exec(
+        select(AssistantAssignment).where(AssistantAssignment.assistant_id == assistant.id)
+    ).first()
+    if existing is not None:
+        existing.doctor_id = doctor.id
+        session.add(existing)
+    else:
+        session.add(AssistantAssignment(assistant_id=assistant.id, doctor_id=doctor.id))
+    write_audit(
+        session,
+        action="ASSISTANT_ASSIGNMENT_CHANGE",
+        entity_type="ASSISTANT_ASSIGNMENT",
+        actor_id=actor.id,
+        actor_role=actor.role.value,
+        entity_id=str(assistant.id),
+        new_status=str(doctor.id),
+        request=request,
+    )
+    session.commit()
+    return {"assistant_id": str(assistant.id), "doctor_id": str(doctor.id)}
 
 
 @router.patch("/{staff_id}", response_model=StaffRead)

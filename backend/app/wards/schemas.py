@@ -13,7 +13,7 @@ class WardNurseAssignmentCreate(SQLModel):
 
 
 class WardPatientAssign(SQLModel):
-    patient_id: UUID
+    patient_id: str
     ward_id: UUID
     bed_room: str
 

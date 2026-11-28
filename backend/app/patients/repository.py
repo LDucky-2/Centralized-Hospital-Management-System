@@ -1,4 +1,5 @@
 from secrets import randbelow
+from uuid import UUID
 
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
@@ -7,7 +8,7 @@ from sqlmodel import Session, select
 from app.auth.models import Account, AccountState, Patient, RefreshToken
 from app.activity.models import AuditEvent
 from app.clock import utc_now
-from app.errors import ConflictError
+from app.errors import ConflictError, NotFoundError
 
 
 class PatientRepository:
@@ -19,6 +20,20 @@ class PatientRepository:
 
     def get_by_phone(self, phone: str) -> Patient | None:
         return self.session.exec(select(Patient).where(Patient.phone == phone)).first()
+
+    def resolve_identifier(self, identifier: str) -> Patient:
+        patient = None
+        normalized = identifier.strip()
+        try:
+            patient_uuid = UUID(normalized)
+            patient = self.session.get(Patient, patient_uuid)
+        except (ValueError, AttributeError, TypeError):
+            patient = self.get_by_patient_id(normalized)
+        if patient is None:
+            patient = self.get_by_patient_id(normalized)
+        if patient is None:
+            raise NotFoundError("Patient not found")
+        return patient
 
     def search(self, query: str) -> list[Patient]:
         statement = select(Patient)

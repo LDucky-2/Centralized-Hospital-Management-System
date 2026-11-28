@@ -8,6 +8,7 @@ from app.auth.models import Account, AccountRole
 from app.staff.models import AssistantAssignment
 from sqlmodel import select
 from app.errors import BadRequestError, ConflictError, ForbiddenError, NotFoundError
+from app.patients.repository import PatientRepository
 
 
 class AppointmentService:
@@ -42,6 +43,8 @@ class AppointmentService:
             patient_id = actor.patient_id
         if patient_id is None:
             raise BadRequestError("Patient is required")
+        if isinstance(patient_id, str):
+            patient_id = PatientRepository(self.repository.session).resolve_identifier(patient_id).id
         if self.repository.get_slot(data.doctor_id, data.appointment_date, data.start_time):
             raise ConflictError("This appointment slot is already booked")
         if self.repository.is_blocked(data.doctor_id, data.appointment_date, data.start_time):

@@ -1,11 +1,9 @@
 from typing import Any
-from uuid import UUID
-
 from sqlmodel import SQLModel
 
 
 class BillCreate(SQLModel):
-    patient_id: UUID
+    patient_id: str
     line_items: list[dict[str, Any]]
 
 

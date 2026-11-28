@@ -72,7 +72,7 @@ export default function AppointmentsPage() {
         </Form>
       ) : (
         <Form layout="inline" onFinish={create} style={{ margin: "16px 0", flexWrap: "wrap" }}>
-          <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="Patient UUID" /></Form.Item>
+          <Form.Item name="patient_id" rules={[{ required: true }]}><Input placeholder="8-digit Patient ID" /></Form.Item>
           <Form.Item name="doctor_id" initialValue={account?.role === "DOCTOR" ? account.id : undefined} rules={[{ required: true }]}><Input placeholder="Doctor UUID" /></Form.Item>
           <Form.Item name="start_time" rules={[{ required: true }]}><Input placeholder="15-minute time, e.g. 09:00" /></Form.Item>
           <Button type="primary" htmlType="submit">Book</Button>

@@ -7,6 +7,7 @@ from app.auth.models import AccountRole
 from app.errors import ForbiddenError
 from app.wards.dependencies import WardServiceDep
 from app.wards.schemas import WardCreate, WardDischarge, WardNurseAssignmentCreate, WardPatientAssign
+from app.patients.repository import PatientRepository
 
 
 router = APIRouter(prefix="/api/v1/wards", tags=["wards"])
@@ -41,6 +42,8 @@ def assign_patient(data: WardPatientAssign, account: CurrentAccount, service: Wa
         nurse_assignment = service.repository.get_nurse_ward(account.id)
         if nurse_assignment is None or nurse_assignment.ward_id != data.ward_id:
             raise ForbiddenError("Access denied")
+    patient = PatientRepository(service.repository.session).resolve_identifier(data.patient_id)
+    data.patient_id = str(patient.id)
     return service.assign_patient(data)
 
 

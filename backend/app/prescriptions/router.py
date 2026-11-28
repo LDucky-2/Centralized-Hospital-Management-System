@@ -10,6 +10,7 @@ from app.errors import ForbiddenError
 from app.prescriptions.models import PrescriptionPlaceholder
 from app.prescriptions.schemas import PrescriptionCreate
 from app.wards.models import WardAssignment, WardNurseAssignment
+from app.patients.repository import PatientRepository
 
 
 router = APIRouter(prefix="/api/v1/prescriptions", tags=["prescriptions"])
@@ -48,7 +49,8 @@ def list_prescriptions(account: CurrentAccount, session: SessionDep):
 def create_prescription(data: PrescriptionCreate, account: CurrentAccount, session: SessionDep):
     if account.role not in {AccountRole.DOCTOR, AccountRole.WARD_DOCTOR, AccountRole.IT_ADMIN}:
         raise ForbiddenError("Access denied")
-    prescription = PrescriptionPlaceholder(patient_id=data.patient_id, creator_id=account.id)
+    patient = PatientRepository(session).resolve_identifier(data.patient_id)
+    prescription = PrescriptionPlaceholder(patient_id=patient.id, creator_id=account.id)
     session.add(prescription)
     session.commit()
     session.refresh(prescription)

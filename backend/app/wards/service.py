@@ -18,8 +18,9 @@ class WardService:
         return self.repository.assign_nurse(WardNurseAssignment(nurse_id=data.nurse_id, ward_id=data.ward_id))
 
     def assign_patient(self, data: WardPatientAssign) -> WardAssignment:
+        from uuid import UUID
         return self.repository.assign_patient(
-            WardAssignment(patient_id=data.patient_id, ward_id=data.ward_id, bed_room=data.bed_room)
+            WardAssignment(patient_id=UUID(data.patient_id), ward_id=data.ward_id, bed_room=data.bed_room)
         )
 
     def discharge(self, assignment_id, nurse: Account, note: str | None) -> WardAssignment:
