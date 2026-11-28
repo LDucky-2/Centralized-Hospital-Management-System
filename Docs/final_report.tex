@@ -3,78 +3,873 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
 \usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
 \usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{fancyhdr}
 
 \hypersetup{
     colorlinks=true,
     linkcolor=blue!60!black,
     urlcolor=blue!60!black,
-    pdftitle={Final Project Report Guidelines}
+    pdftitle={Centralized Hospital Management System - Final Project Report},
+    pdfauthor={CHMS Team}
 }
 
-\setlist[enumerate]{leftmargin=*,itemsep=0.8em}
-\setlist[itemize]{leftmargin=*,itemsep=0.25em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{CHMS Final Project Report}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
 
-\title{\textbf{Final Project Report Guidelines}}
-\date{}
+\setlist[enumerate]{leftmargin=*,itemsep=0.35em}
+\setlist[itemize]{leftmargin=*,itemsep=0.18em}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!70!black},
+    commentstyle=\color{green!45!black},
+    stringstyle=\color{orange!70!black},
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    columns=fullflexible
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{
+\textbf{Centralized Hospital Management System}\\[0.4em]
+\large Final Project Report
+}
+\author{
+Team CHMS\\
+Independent University, Bangladesh
+}
+\date{November 2026}
 
 \begin{document}
 
 \maketitle
+\thispagestyle{empty}
+\vfill
+\begin{center}
+\textbf{Project repository:}\\
+\url{https://github.com/LDucky-2/Centralized-Hospital-Management-System}
+\end{center}
+\vfill
+\newpage
 
-\noindent Dear Students,
+\tableofcontents
+\newpage
 
-\medskip
+\section{Executive Summary}
 
-You are required to prepare and submit a comprehensive Final Report documenting your project work (one report per team in Google Classroom). The report must cover the following sections:
+The Centralized Hospital Management System (CHMS) is an academic, role-based hospital-management prototype developed for a single-hospital environment. It is designed to operate alongside existing paper/manual hospital workflows and is not intended for real clinical use.
 
+The implemented project uses:
+\begin{itemize}
+    \item React, TypeScript, and Vite for the frontend;
+    \item FastAPI and SQLModel for the backend;
+    \item SQLite for local development/testing;
+    \item PostgreSQL/Supabase for production database services;
+    \item Alembic for schema migrations;
+    \item PyJWT and Argon2 for authentication;
+    \item Vercel configuration for deployment;
+    \item pytest for backend tests.
+\end{itemize}
+
+The implementation includes patient registration and login, staff account management, role-based dashboards, 15-minute outpatient appointment booking, ward assignment/discharge operations, billing, pharmacy bill creation, prescription/report/pathology placeholders, audit logging, and server-side authorization.
+
+Many clinical, laboratory, payment, upload, and document features deliberately use a near-future placeholder instead of real medical or financial processing. Confirming a placeholder action creates a persisted object marked by the creator and timestamp. Opening that object displays a near-future message rather than real clinical or payment content.
+
+\subsection{Current Evidence Status}
+
+At the time of report preparation:
+\begin{itemize}
+    \item Backend source and database models are implemented.
+    \item Frontend routing and role-specific pages are implemented.
+    \item Backend pytest verification passed 9 tests on 2026-11-28.
+    \item Git history contains implementation and documentation commits on the main branch and supporting feature branches.
+    \item A live Vercel URL was not recorded in the repository at the preparation stage.
+    \item UI screenshots, Trello/Discord screenshots, UML exports, coverage output, and static-analysis results should be inserted into the evidence placeholders before final submission.
+    \item Frontend dependency restoration/build verification was still pending at report preparation; the final report must update this result.
+\end{itemize}
+
+\section{Software Requirements Specification (SRS)}
+
+\subsection{Purpose and Scope}
+
+CHMS provides a web-based academic demonstration of selected hospital workflows for patients and the following staff roles:
 \begin{enumerate}
-    \item \textbf{Software Requirements Specification (SRS):} Complete documentation of the project requirements. [Need to strictly follow the guideline provided earlier]
-
-    \item \textbf{Software Design Specification (SDS):} Detailed design documentation (UML Use case diagram, narratives of all the use cases, UML state diagram, DFD Level 0) of the proposed system.
-
-    \item \textbf{Evidence of Trello and Discord Usage:} Include sample screenshots demonstrating how you used Trello and Discord for project management, task tracking, team communication, and collaboration. Provide a brief explanation of each screenshot.
-
-    \item \textbf{Architectural Pattern:} Describe the architectural pattern applied in your project, including its rationale and how it has been implemented.
-
-    \item \textbf{Coding Standards and Guidelines:} Document the coding standards followed by your team. Explain each rule with appropriate code examples.
-
-    \item \textbf{Source Code Documentation Tool:} Describe the documentation tool used in your project. This section must include:
-    \begin{itemize}
-        \item Installation and setup instructions.
-        \item Documentation format and conventions.
-        \item Sample source code with appropriate documentation comments.
-        \item Corresponding generated documentation output (screenshots).
-    \end{itemize}
-
-    \item \textbf{UI Design:} Include representative screenshots of your project's user interface and briefly explain the key screens and their functionalities.
-
-    \item \textbf{Nielsen's Usability Heuristics:} Identify the tools/plugins used to evaluate your UI against Nielsen's 10 Usability Heuristics. Explain how these tools assist in identifying usability issues and improving the overall UI design.
-
-    \item \textbf{Code Review Tools and Findings:} Describe the code review tool(s) used in your project. Include at least five examples of bugs, code smells, or other issues detected by the tool(s), along with relevant screenshots and brief explanations of the findings and corrective actions taken (where applicable).
-
-    \item \textbf{Evidence of Usage of Git:} Include sample screenshots (branches, commit, version history) demonstrating how you used Git.
-
-    \item \textbf{Unit Testing (Test Coverage and Quality):} Include representative unit test cases with brief explanations of what each test verifies. Demonstrate the quality of your unit tests by showing how they cover normal cases, boundary conditions, invalid inputs, and exceptional situations.
-
-    \item \textbf{Individual Team Member Contributions:} Include a clear description of the contributions made by each team member throughout the project. Specify each member's responsibilities, assigned tasks, and actual contributions to the project development process. Contributions may include requirements analysis, SRS/SDS preparation, UI design, coding, testing, documentation etc.
+    \item Patient
+    \item Doctor
+    \item Ward Doctor
+    \item Assistant
+    \item Pathologist
+    \item Accountant
+    \item Ward Nurse
+    \item Pharmacy Staff
+    \item IT/System Administrator
 \end{enumerate}
 
-\medskip
+The system runs alongside paper/manual processes and does not replace a real hospital system. It supports one hospital location and does not include branch or multi-hospital management.
 
-\noindent\textbf{Important:} Ensure that every section is supported by appropriate explanations, examples, and screenshots wherever applicable. The report should reflect the actual tools, practices, and development activities followed by your team rather than simply providing theoretical descriptions.
+\subsection{User Characteristics}
 
-\medskip
+\begin{longtable}{p{0.22\textwidth}p{0.70\textwidth}}
+\toprule
+\textbf{User} & \textbf{Responsibilities} \\
+\midrule
+\endhead
+Patient & Registers with an 8-digit ID, logs in, books/cancels/reschedules appointments, views own records, and opens billing/placeholder features. \\
+Doctor & Views/manages the outpatient schedule, searches authorized patient records, and creates prescription/report placeholders. \\
+Ward Doctor & Reviews ward patients and creates prescription placeholders. Cannot manage outpatient schedules or full reports. \\
+Assistant & Is assigned to one Doctor and manages that Doctor's patient appointments and blocks. \\
+Pathologist & Searches patients and creates/publishes pathology placeholder objects. \\
+Accountant & Creates and edits Unpaid bills, marks payments Paid, and views bill history. \\
+Ward Nurse & Is assigned to a ward and assigns/transfers/discharges patients. Views ward patient prescription/report context. \\
+Pharmacy Staff & Searches prescription placeholders and creates medicine bills from fixed demo medicines. \\
+IT Administrator & Creates/manages staff accounts and roles, manages account states and ward-nurse assignments, accesses all patient data, and views audit logs. \\
+\bottomrule
+\end{longtable}
 
-Please maintain a clear structure, proper formatting, and consistency throughout the report.
+\subsection{Functional Requirements}
 
-\medskip
+\subsubsection{Authentication and Accounts}
+\begin{enumerate}
+    \item Patients shall register publicly and receive a unique 8-digit patient ID.
+    \item Staff accounts shall use assigned 4-digit IDs and be created only by IT.
+    \item Exactly one role shall be assigned to each account.
+    \item Passwords shall be hashed with Argon2.
+    \item Sessions shall use 15-minute access tokens and 7-day refresh tokens.
+    \item Refresh cookies shall use HttpOnly, Secure, and SameSite=Strict settings.
+    \item Logout shall invalidate the current session/device.
+    \item IT shall be able to block, ban, deactivate, or soft-delete accounts and change staff roles.
+    \item Patient account deletion is soft deactivation and retains historical records.
+\end{enumerate}
 
-\noindent\textbf{Deadline:} The deadline for completing all project-related activities, documentation, and submissions is November 28. No extension will be granted.
+Lockout, OTP/email verification, password recovery, revoke-other, and revoke-all are placeholder features or outside the implemented scope.
 
-\medskip
+\subsubsection{Patient Registration}
+Mandatory fields are name, phone number, address, date of birth, emergency contact, and password. Blood group is optional. Patients may edit name, phone, address, date of birth, and emergency contact. Patient ID and blood group are not editable after registration.
 
-\noindent\textbf{N.B.:} All the above-mentioned sections (1--12) must also be documented in the project's GitHub Wiki. Each section must have its own separate Wiki page. Please carefully review the attached project assessment criteria and ensure that all requirements are properly addressed in your project work.
+\paragraph{Appointment Scheduling}
+\begin{enumerate}
+    \item Only regular/outpatient Doctors accept appointments.
+    \item Slots are exclusive and 15 minutes long.
+    \item Patients and Assistants may book appointments.
+    \item Patients, Doctors, and Assistants may cancel/reschedule qualifying appointments.
+    \item Cancellation/rescheduling is blocked when less than 24 hours remains.
+    \item Doctors and Assistants may cancel without a mandatory reason.
+    \item Cancellation records retain actor, timestamp, optional reason, and status.
+    \item Valid statuses are Scheduled, Cancelled, Completed, and Missed.
+    \item Doctors and Assistants may mark Scheduled appointments Completed or Missed.
+    \item Doctors and Assistants may block a slot, day, or week until reopened.
+    \item Booking and scheduling updates shall prevent duplicate slot reservation.
+    \item Doctor/Assistant cancellation shall display a reminder to call the patient.
+\end{enumerate}
+
+\subsubsection{Ward Management}
+Ward assignments contain ward, bed/room, admission date, and active status. A patient may have only one active ward assignment. IT assigns Ward Nurses to wards. Ward Nurses may assign, transfer, and discharge patients. Discharge clears the active ward/bed assignment while preserving history.
+
+\subsubsection{Prescription and Report Placeholders}
+Doctors and Ward Doctors may create prescription placeholders. Prescription viewing/detail/PDF/print controls show the near-future message. Medical-report and external-report controls create persisted placeholders rather than real clinical reports or real uploaded files.
+
+\subsubsection{Simplified Pathology}
+The implementation does not include test request queues, sample collection, verification states, reference-range checks, or real laboratory result publishing. Accountants use fixed demo test entries and create test bills. Pathologists search patients and create pathology placeholder objects.
+
+\paragraph{Billing and Pharmacy}
+\begin{enumerate}
+    \item Bills support consultation, diagnostic test, medicine, and Service Charge items.
+    \item Bills have a unique ID, patient, Accountant, date, line items, total, and Paid/Unpaid status.
+    \item Partial payments are not supported.
+    \item Accountants may edit Unpaid bills.
+    \item Paid bills become immutable.
+    \item Manual counter payment may be marked Paid immediately.
+    \item Pharmacy Staff may create an Unpaid medicine bill from fixed demo medicines.
+    \item Real payment gateways and receipt downloads are placeholder-only.
+\end{enumerate}
+
+\subsubsection{Audit and Security}
+The system shall record append-only create, update, delete, login, security, denied-access, role-change, account, appointment, ward, billing, and placeholder-object events. Ordinary read operations are not logged. Audit data is visible only to IT. Passwords and tokens shall never appear in audit records.
+
+\subsection{Non-Functional Requirements}
+
+\begin{description}[style=nextline]
+    \item[Security] Server-side RBAC, account-state checks, Argon2, JWT access control, secure refresh cookies, HTTPS headers, and patient data isolation.
+    \item[Integrity] Atomic appointment booking and immutable Paid or clinical placeholder records.
+    \item[Reliability] SQLite locally, Supabase/PostgreSQL in production, paper fallback during downtime, and Alembic migrations.
+    \item[Usability] Shared login, role dashboards, responsive desktop layout, loading/empty/error/denial states, and consistent placeholder messaging.
+    \item[Maintainability] Feature-folder backend organization, service/repository separation, frontend API service modules, and migration/documentation support.
+    \item[Portability] Browser-based access in Chrome/Firefox and cloud deployment through Vercel/Supabase.
+\end{description}
+
+\subsection{Out-of-Scope and Placeholder Features}
+
+The following are intentionally excluded or placeholder-only:
+\begin{itemize}
+    \item Real medical reports and diagnosis entry
+    \item Real prescription PDF and print
+    \item Real external-report files
+    \item Laboratory request/status workflows
+    \item Real reference-range validation
+    \item Real payment gateway and digital receipt download
+    \item Partial payments
+    \item Failed-login lockout
+    \item OTP/email/password recovery
+    \item Multi-device session management
+    \item Real inventory or dispensing workflow
+\end{itemize}
+
+\section{Software Design Specification (SDS)}
+
+\subsection{System Actors and Use-Case Summary}
+
+The actors are Patient, Doctor, Ward Doctor, Assistant, Pathologist, Accountant, Ward Nurse, Pharmacy Staff, and IT Administrator.
+
+\begin{longtable}{p{0.28\textwidth}p{0.64\textwidth}}
+\toprule
+\textbf{Actor} & \textbf{Primary use cases} \\
+\midrule
+\endhead
+Patient & Register, login/logout, edit allowed profile fields, book/cancel/reschedule appointments, view prescriptions/bills/placeholders. \\
+Doctor & View own schedule, manage appointments, search patient history, create prescription/report placeholders. \\
+Ward Doctor & View ward patients and create prescription placeholders. \\
+Assistant & Book/manage assigned Doctor appointments and patient scheduling. \\
+Ward Nurse & Assign/transfer/discharge ward patients and view ward records. \\
+Accountant & Create/edit bills, mark payment, view bill history. \\
+Pharmacy Staff & View prescription placeholders and create medicine bills. \\
+Pathologist & Create/publish pathology placeholder objects. \\
+IT Administrator & Provision accounts, change roles/states, assign wards, view audit logs. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Use-Case Narratives}
+
+\subsubsection{UC-PAT-01: Register and Login}
+\begin{enumerate}
+    \item Patient enters mandatory profile fields.
+    \item System validates fields and generates an 8-digit patient ID.
+    \item Password is hashed with Argon2.
+    \item Patient logs in using patient ID and password.
+    \item System issues access/refresh session and opens the Patient dashboard.
+\end{enumerate}
+
+\subsubsection{UC-PAT-02: Book Appointment}
+\begin{enumerate}
+    \item Patient selects a regular outpatient Doctor.
+    \item System displays 15-minute available slots.
+    \item Patient selects date and slot.
+    \item System atomically verifies availability.
+    \item Appointment is persisted as Scheduled.
+\end{enumerate}
+
+Concurrent booking is handled by database locking or a conditional update. A conflicting request must not create a second appointment.
+
+\subsubsection{UC-PAT-03: Cancel or Reschedule}
+\begin{enumerate}
+    \item Patient or staff opens a Scheduled appointment.
+    \item System verifies at least 24 hours remain.
+    \item Patient/staff confirms cancellation or replacement slot.
+    \item Cancellation status and optional reason/actor/timestamp are stored.
+    \item Doctor/Assistant cancellation shows a call-patient reminder.
+\end{enumerate}
+
+\subsubsection{UC-DOC-01: Manage Schedule and Patient History}
+\begin{enumerate}
+    \item Doctor opens own schedule for a date.
+    \item Doctor cancels/blocks/marks visits according to role rules.
+    \item Doctor searches an authorized patient by ID/name/phone.
+    \item Patient history and permitted placeholders are displayed.
+    \item The patient view operation is not audit-logged.
+\end{enumerate}
+
+\subsubsection{UC-WARD-01: Assign/Transfer/Discharge}
+\begin{enumerate}
+    \item Ward Nurse selects a patient and ward/bed.
+    \item System closes the old active assignment and creates the new one.
+    \item Discharge records status, date/time, nurse ID, and optional note.
+    \item Discharge clears the active ward/bed assignment.
+\end{enumerate}
+
+\paragraph{UC-BILL-01: Create and Pay Demonstration Bill}
+\begin{enumerate}
+    \item Accountant searches the patient.
+    \item Accountant creates consultation/test/medicine/Service Charge line items.
+    \item System calculates the demo total and saves Unpaid status.
+    \item Manual or demonstrated payment sets status to Paid.
+    \item Paid bill becomes immutable.
+\end{enumerate}
+
+\subsubsection{UC-PHAR-01: Create Medicine Bill}
+\begin{enumerate}
+    \item Pharmacy Staff searches a patient and prescription placeholder.
+    \item Staff selects fixed demo medicine lines and quantities.
+    \item System creates an Unpaid medicine bill.
+    \item Staff may edit until the bill becomes Paid.
+\end{enumerate}
+
+\subsubsection{UC-PATH-01: Create Pathology Placeholder}
+\begin{enumerate}
+    \item Pathologist searches a patient.
+    \item Pathologist selects demo test name and billing status context.
+    \item System persists and publishes a pathology placeholder.
+    \item Patient sees test name, status, Pathologist identity, publish date, and near-future message.
+\end{enumerate}
+
+\subsubsection{UC-IT-01: Manage Staff and Audit}
+\begin{enumerate}
+    \item IT creates a 4-digit staff account and assigns exactly one role.
+    \item IT changes role/account state or assigns Ward Nurses.
+    \item System invalidates affected staff sessions immediately where required.
+    \item IT opens append-only audit records.
+\end{enumerate}
+
+\subsection{Appointment State Diagram}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Current state} & \textbf{Allowed action} & \textbf{Next state} \\
+\midrule
+Scheduled & Cancel before 24-hour boundary & Cancelled \\
+Scheduled & Reschedule before 24-hour boundary & Scheduled \\
+Scheduled & Doctor/Assistant mark & Completed \\
+Scheduled & Doctor/Assistant mark & Missed \\
+Cancelled & Remove record & Removed from active patient view \\
+Completed & No cancel/edit & Completed \\
+Missed & No cancel/edit & Missed \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Bill State Diagram}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Current state} & \textbf{Allowed action} & \textbf{Next state} \\
+\midrule
+Unpaid & Accountant edit & Unpaid \\
+Unpaid & Pharmacy edit & Unpaid \\
+Unpaid & Manual/demonstrated payment & Paid \\
+Paid & View only & Paid \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Placeholder Object Lifecycle}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Stage} & \textbf{System behavior} & \textbf{Result} \\
+\midrule
+Open & Feature control selected & Near-future popup/page \\
+Cancel & Draft preserved & No persisted object \\
+Confirm/Create & Object persisted & Creator ID and timestamp stored \\
+View & Object detail opened & Near-future message plus placeholder metadata \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Level 0 DFD}
+
+\begin{center}
+\begin{tabular}{p{0.24\textwidth}p{0.30\textwidth}p{0.36\textwidth}}
+\toprule
+\textbf{External entity} & \textbf{Input to CHMS} & \textbf{Output from CHMS} \\
+\midrule
+Patient & Registration, login, appointment, profile, bill view & Dashboard, appointments, placeholder records, bills \\
+Doctors/Assistants & Schedule and cancellation actions & Appointment lists and call reminder \\
+Ward Staff & Ward assignments/discharge & Ward patient records \\
+Accountant & Bills and payment status & Bill/receipt placeholder, patient balance \\
+Pharmacy & Medicine bill lines & Unpaid medicine bill \\
+Pathologist & Placeholder publication & Patient-visible pathology placeholder \\
+IT & Staff, role, ward, account management & Audit and account state information \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent CHMS has a central process that reads/writes patient, account, appointment, ward, prescription/report, pathology, billing, and audit data in the database. Supabase Storage is reserved for future real file workflows and is not a live clinical file implementation in the current scope.
+
+\section{Evidence of Trello and Discord Usage}
+
+\subsection{Evidence Status}
+
+No Trello or Discord screenshots are stored in the repository at the time of report preparation. Team screenshots must be inserted here before submission.
+
+\begin{center}
+\fbox{\parbox{0.88\textwidth}{\vspace{2cm}
+\centering Insert screenshot: initial Trello board/backlog
+\vspace{2cm}}}
+\end{center}
+
+\noindent \textbf{Expected explanation:} The board organizes implementation tasks such as authentication, appointments, wards, billing, pathology, UI, testing, deployment, and report evidence.
+
+\begin{center}
+\fbox{\parbox{0.88\textwidth}{\vspace{2cm}
+\centering Insert screenshot: Discord discussion or issue resolution
+\vspace{2cm}}}
+\end{center}
+
+\noindent \textbf{Expected explanation:} The channel record should show real technical or task coordination. The report should not claim activity that was not used.
+
+\section{Architectural Pattern}
+
+\subsection{Frontend Architecture}
+
+The React frontend uses:
+\begin{itemize}
+    \item \texttt{src/pages} for route-level screens;
+    \item \texttt{src/components} for shared routing/guards;
+    \item \texttt{src/context/AuthContext.tsx} for authentication state;
+    \item \texttt{src/layouts/AppLayout.tsx} for shared layout;
+    \item \texttt{src/services/api.ts} for HTTP communication;
+    \item role-protected route wrappers in \texttt{App.tsx}.
+\end{itemize}
+
+\subsection{Backend Architecture}
+
+The backend uses feature folders such as \texttt{auth}, \texttt{patients}, \texttt{appointments}, \texttt{wards}, \texttt{billing}, \texttt{pharmacy}, \texttt{pathology}, \texttt{audit}, and \texttt{staff}. A typical vertical module separates:
+\begin{itemize}
+    \item router/API endpoints;
+    \item Pydantic/SQLModel schemas;
+    \item service business logic;
+    \item repository/database access;
+    \item dependencies and RBAC enforcement;
+    \item database models.
+\end{itemize}
+
+\subsection{Architecture Rationale}
+
+This feature-folder/layered organization keeps role workflows isolated and makes the project suitable for an academic team. It also provides clear boundaries between HTTP handling, validation, business rules, authorization, and persistence.
+
+\subsection{Deployment Architecture}
+
+Vercel serves the frontend and routes \texttt{/api/*} to the FastAPI backend through \texttt{vercel.json}. Local development uses SQLite. Production uses Supabase PostgreSQL through \texttt{DATABASE\_URL} or \texttt{POSTGRES\_URL}. Alembic maintains database migrations.
+
+\section{Coding Standards and Guidelines}
+
+\subsection{Backend Standards}
+\begin{itemize}
+    \item Python modules use descriptive snake-case names.
+    \item FastAPI route functions use explicit HTTP status and schema types.
+    \item SQLModel repository operations are isolated from router functions.
+    \item Account role and account state are checked server-side.
+    \item Service methods raise application-specific errors such as \texttt{BadRequestError}.
+    \item Secrets and database URLs come from environment configuration.
+\end{itemize}
+
+\subsection{Frontend Standards}
+\begin{itemize}
+    \item React components use PascalCase names.
+    \item Route and role guards enforce UI visibility.
+    \item API calls are centralized in \texttt{src/services/api.ts}.
+    \item Authentication state is maintained by \texttt{AuthContext}.
+    \item Dark-grey and Ant Design theme configuration is shared through \texttt{App.tsx}.
+\end{itemize}
+
+\subsection{Example Backend Rule}
+
+\begin{lstlisting}[language=Python,caption={Repository/service separation example}]
+# Router: HTTP and response handling
+@router.post("/appointments")
+def create_appointment(payload: AppointmentCreate,
+                       account=Depends(require_auth)):
+    return appointment_service.create(payload, account)
+
+# Service: business and 24-hour rules
+def cancel(self, appointment_id, account):
+    # Validate account state, role, status, and 24-hour boundary.
+    raise BadRequestError("Cancellation is only allowed at least 24 hours before the visit")
+\end{lstlisting}
+
+\subsection{Example Frontend Rule}
+
+\begin{lstlisting}[language=JavaScript,caption={Role route example}]
+<Route
+  element={
+    <RoleRoute allowed={["WARD_NURSE", "IT_ADMIN"]} />
+  }
+>
+  <Route path="/wards" element={<WardsPage />} />
+</Route>
+\end{lstlisting}
+
+\section{Source Code Documentation Tool}
+
+\subsection{Status}
+
+No source-code documentation generator is currently configured in the repository. The final report should either document an implementation of Sphinx/MkDocs/TypeDoc or clearly state that this section remains pending.
+
+\subsection{Recommended Setup}
+
+For Python, Sphinx or MkDocs is suitable. For TypeScript/React, TypeDoc is suitable. The team should choose and install only one reproducible tool.
+
+\subsubsection{Sphinx Example}
+\begin{lstlisting}[language=bash]
+cd backend
+python -m pip install sphinx
+sphinx-quickstart docs
+sphinx-build -b html docs docs/_build/html
+\end{lstlisting}
+
+\subsubsection{TypeDoc Example}
+\begin{lstlisting}[language=bash]
+cd frontend
+npm install --save-dev typedoc
+npx typedoc src --out docs
+\end{lstlisting}
+
+\subsection{Documentation Conventions}
+
+When implemented, documented functions should include purpose, parameters, return values, permissions, exceptions, and side effects. Models and role-dependent routes should be described. Generated output/screenshots must be added to this section.
+
+\section{UI Design}
+
+\subsection{UI Status}
+
+The frontend includes \texttt{LoginPage}, \texttt{RegisterPage}, \texttt{DashboardPage}, \texttt{AppointmentsPage}, \texttt{WardsPage}, \texttt{PrescriptionsPage}, \texttt{ReportsPage}, \texttt{BillingPage}, \texttt{PharmacyPage}, \texttt{PathologyPage}, \texttt{StaffPage}, and \texttt{AuditPage}.
+
+The UI uses an Ant Design dark theme and \texttt{\#475569} primary color. Role routing is implemented in \texttt{App.tsx}.
+
+\subsection{Required Screenshot Evidence}
+
+\begin{enumerate}
+    \item Shared login page
+    \item Patient registration
+    \item Patient dashboard
+    \item Doctor dashboard
+    \item Ward Doctor dashboard
+    \item Assistant schedule
+    \item Ward Nurse ward view
+    \item Pharmacist prescription/bill view
+    \item Accountant billing view
+    \item Pathologist placeholder view
+    \item IT staff/role management
+    \item IT audit page
+    \item Near-future placeholder popup
+    \item Cancellation call-reminder popup
+\end{enumerate}
+
+\begin{center}
+\fbox{\parbox{0.88\textwidth}{\vspace{2.5cm}
+\centering Insert representative CHMS UI screenshots here
+\vspace{2.5cm}}}
+\end{center}
+
+\subsection{Key UI Rules}
+\begin{itemize}
+    \item Patients use 8-digit IDs.
+    \item Staff use 4-digit IDs.
+    \item IT routes are available only to IT.
+    \item Placeholder objects remain read-only in normal clinical UI.
+    \item Paid bills and terminal appointment states are not editable back through the UI.
+\end{itemize}
+
+\section{Nielsen's Usability Heuristics}
+
+\subsection{Evaluation Plan}
+
+No Nielsen or automated usability evaluation evidence is currently stored. The following tools may be used:
+\begin{itemize}
+    \item Lighthouse for performance and accessibility;
+    \item Axe for accessibility violations;
+    \item WAVE for visual/accessibility checking;
+    \item a structured heuristic checklist for the 10 Nielsen heuristics.
+\end{itemize}
+
+\subsection{Heuristic Checklist}
+
+\begin{longtable}{p{0.32\textwidth}p{0.60\textwidth}}
+\toprule
+\textbf{Heuristic} & \textbf{Evaluation point} \\
+\midrule
+\endhead
+Visibility of system status & Loading, booking, payment, save, and placeholder states show clear feedback. \\
+Match between system and real world & Hospital terms, patient IDs, ward/bed, bills, and appointments are understandable. \\
+User control and freedom & Users can cancel dialogs and return to previous screens. \\
+Consistency and standards & Shared navigation, table, modal, and status styles are consistent. \\
+Error prevention & Slot, role, bill, and form restrictions prevent invalid actions. \\
+Recognition rather than recall & Menus and dashboard cards expose available actions. \\
+Flexibility and efficiency & Search, filters, and role dashboards reduce navigation. \\
+Aesthetic and minimalist design & The dark-grey interface avoids irrelevant controls. \\
+Error recovery & Validation messages explain incorrect input and denied access. \\
+Help and documentation & Placeholder and empty states explain unavailable functionality. \\
+\bottomrule
+\end{longtable}
+
+\noindent Insert Lighthouse/Axe/WAVE reports and before/after screenshots after evaluation.
+
+\section{Code Review Tools and Findings}
+
+\subsection{Tool Status}
+
+No static-analysis configuration or recorded code-review findings are present at the current stage. ESLint, Ruff/Pylint, or SonarQube may be used, but only actual findings may be reported.
+
+\subsection{Required Finding Template}
+
+At least five findings should be recorded using:
+\begin{enumerate}
+    \item tool and rule;
+    \item affected file/line;
+    \item issue description;
+    \item impact;
+    \item corrective action;
+    \item before/after screenshot or code excerpt.
+\end{enumerate}
+
+\subsection{Candidate Areas for Genuine Review}
+\begin{itemize}
+    \item role-policy duplication;
+    \item oversized React pages;
+    \item unused imports or variables;
+    \item missing API error handling;
+    \item unsafe logging;
+    \item repeated appointment/billing validation;
+    \item database transaction boundaries;
+    \item missing frontend type guards.
+\end{itemize}
+
+Do not invent findings or screenshots. Insert only results actually detected and fixed.
+
+\section{Evidence of Usage of Git}
+
+\subsection{Repository}
+\begin{itemize}
+    \item Repository: \url{https://github.com/LDucky-2/Centralized-Hospital-Management-System}
+    \item Current preparation branch: \texttt{main}
+    \item Available remote branches include \texttt{main}, \texttt{Implementation}, and \texttt{initiating-docs}.
+\end{itemize}
+
+\subsection{Representative Commit Evidence}
+
+The repository history available during preparation included commits for:
+\begin{itemize}
+    \item patient registration and database conflict handling;
+    \item JWT/password fallback support;
+    \item appointment booking and schedule seeding;
+    \item role-based frontend navigation;
+    \item backend access control;
+    \item documentation and final report drafting.
+\end{itemize}
+
+\begin{center}
+\fbox{\parbox{0.88\textwidth}{\vspace{2cm}
+\centering Insert Git branch, commit graph, pull request, and version-tag screenshots
+\vspace{2cm}}}
+\end{center}
+
+\subsection{Version Control Practice}
+
+The team may demonstrate merge pull requests, feature branches, conventional commit messages, and a final submission tag. Screenshot evidence must match the final repository state.
+
+\section{Unit Testing and Test Quality}
+
+\subsection{Backend Test Environment}
+
+The backend requirements include pytest and HTTPX. Tests are located in:
+\begin{itemize}
+    \item \texttt{backend/tests/test\_accounts.py}
+    \item \texttt{backend/tests/test\_core\_workflows.py}
+\end{itemize}
+
+\subsection{Validation Result}
+
+On 2026-11-28, the backend test command:
+\begin{lstlisting}[language=bash]
+cd backend
+python -m pytest -q
+\end{lstlisting}
+
+reported:
+\begin{lstlisting}[language=bash]
+9 passed, 1 warning in 10.00s
+\end{lstlisting}
+
+\subsection{Representative Tests}
+
+\begin{longtable}{p{0.34\textwidth}p{0.58\textwidth}}
+\toprule
+\textbf{Test} & \textbf{Behavior verified} \\
+\midrule
+Registration/login & Patient registration creates a patient account and supports 8-digit login. \\
+Seed IT login & Development IT credentials load the IT account and staff list. \\
+Paid bill immutability & Marking a bill Paid prevents subsequent editing. \\
+Audit isolation & Patient cannot access the IT audit endpoint. \\
+Placeholder persistence & Prescription and pathology placeholders persist and include the near-future message. \\
+Duplicate phone & Duplicate registration returns a clear 409 conflict. \\
+Account-patient link & Registered patient account is linked to the materialized patient record. \\
+Clinical role denial & Patient cannot create clinical objects or billing objects. \\
+24-hour boundary & Cancellation inside 24 hours is rejected. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Frontend and Coverage Status}
+
+Frontend test scripts are not configured in \texttt{frontend/package.json}. A frontend production build could not be verified in the preparation environment because Node dependencies were not available. These items must be updated after frontend dependency restoration and test setup.
+
+\subsection{Recommended Test Additions}
+\begin{itemize}
+    \item Role route denial
+    \item Appointment double-booking
+    \item Slot blocking/reopening
+    \item Ward assignment/transfer/discharge
+    \item Unpaid bill editing and Paid bill immutable behavior
+    \item Pharmacy bill creation
+    \item Placeholder Create/Detail behavior
+    \item Soft-deactivated patient behavior
+    \item Invalid login and account-state denial
+    \item Empty and denied UI states
+\end{itemize}
+
+\section{Implementation Status and Limitations}
+
+\subsection{Implemented}
+\begin{itemize}
+    \item FastAPI and React project structure
+    \item SQLite local database
+    \item Supabase/PostgreSQL configuration
+    \item Patient registration/login
+    \item Staff and role APIs/pages
+    \item Appointment APIs/pages
+    \item Ward APIs/pages
+    \item Prescription/report placeholder APIs/pages
+    \item Billing, pharmacy, and pathology APIs/pages
+    \item Audit endpoint/page
+    \item Backend pytest coverage
+\end{itemize}
+
+\subsection{Remaining Before Submission}
+\begin{enumerate}
+    \item Record and add live Vercel URL.
+    \item Complete frontend dependency restoration and production build.
+    \item Capture UI, Trello, Discord, Git, and test evidence screenshots.
+    \item Configure source documentation tooling.
+    \item Run and document static analysis/code review findings.
+    \item Run Nielsen/heuristic/accessibility evaluation.
+    \item Add frontend component/E2E tests if required.
+    \item Produce UML exports and Level 0 DFD.
+    \item Create the final demo video.
+    \item Complete the 12 GitHub Wiki pages.
+    \item Confirm final names and member roles.
+\end{enumerate}
+
+\section{Individual Team Member Contributions}
+
+\subsection{Current Repository Evidence}
+
+Repository commit history at report preparation shows work under the Git identities \texttt{LDucky-2}, \texttt{Sojib}, \texttt{nazat-islam}, and \texttt{Copilot}. The final report must translate these identities into verified institutional names and roles.
+
+\begin{longtable}{p{0.22\textwidth}p{0.40\textwidth}p{0.30\textwidth}}
+\toprule
+\textbf{Name/Git identity} & \textbf{Responsibilities} & \textbf{Evidence} \\
+\midrule
+Yeahia Ibne Rafiq & SRS, requirements, project documentation & Institutional details appear in the SRS author block; verify Git identity. \\
+Boktier Ahmed Shojib & Requirements/documentation or assigned implementation & Git identity \texttt{Sojib} shows commits; final responsibilities require team confirmation. \\
+Nazat Islam & User stories and role requirements & Git identity \texttt{nazat-islam} shows documentation history. \\
+LDucky-2 & Repository maintenance, implementation, merges, documentation & GitHub repository owner and commit/merge history. \\
+\bottomrule
+\end{longtable}
+
+\noindent Before submission, replace this preliminary table with the confirmed team list and actual member contributions. Do not leave \texttt{Copilot} as a claimed team member in the contribution table.
+
+\subsection{Contribution Categories}
+
+Each member should provide:
+\begin{itemize}
+    \item requirements and SRS;
+    \item use cases/user stories;
+    \item frontend implementation;
+    \item backend implementation;
+    \item database and migrations;
+    \item UI/UX design;
+    \item testing;
+    \item deployment;
+    \item documentation/report;
+    \item Git/Team collaboration evidence.
+\end{itemize}
+
+\section{GitHub Wiki Submission Plan}
+
+The report must also be published as 12 separate GitHub Wiki pages:
+\begin{enumerate}
+    \item Software Requirements Specification
+    \item Software Design Specification
+    \item Trello and Discord Evidence
+    \item Architectural Pattern
+    \item Coding Standards
+    \item Source Code Documentation
+    \item UI Design
+    \item Nielsen Heuristic Evaluation
+    \item Code Review and Findings
+    \item Git Evidence
+    \item Unit Testing
+    \item Individual Contributions
+\end{enumerate}
+
+\section{Conclusion}
+
+CHMS demonstrates a centralized, role-based academic hospital-management prototype. The repository contains a FastAPI/SQLModel backend, React/TypeScript frontend, SQLite/Supabase data configuration, appointment and ward workflows, placeholder clinical objects, billing/pharmacy functionality, audit logging, and role restrictions.
+
+The project is complete enough to function as a documented implementation prototype, but the final human-readable submission requires actual live deployment evidence, UI screenshots, UML exports, testing/coverage screenshots, collaboration evidence, static-analysis findings, usability evaluation, verified team contributions, Git screenshots, and GitHub Wiki publication.
+
+\appendix
+\section{Representative Demo Accounts}
+
+The repository README provides:
+\begin{itemize}
+    \item IT account: 9999 / 9999
+    \item Demo staff IDs: 1001--1007
+    \item Demo patient: 80000001 / 1234
+\end{itemize}
+
+These are demonstration credentials and must not be reused as real credentials outside the academic environment.
+
+\section{Validation Commands}
+
+\begin{lstlisting}[language=bash]
+# Backend tests
+cd backend
+python -m pytest -q
+
+# Frontend production build
+cd frontend
+npm ci
+npm run build
+
+# Database migrations
+cd backend
+alembic upgrade head
+\end{lstlisting}
+
+\section{Submission Checklist}
+
+\begin{enumerate}
+    \item SRS complete and compiled
+    \item SDS UML, narratives, states, and DFD complete
+    \item Trello/Discord evidence inserted
+    \item Architecture evidence matches repository
+    \item Coding standards include real code examples
+    \item Source documentation tool configured
+    \item UI screenshots inserted
+    \item Nielsen/usability evidence inserted
+    \item At least five code-review findings documented
+    \item Git evidence inserted
+    \item Unit testing and coverage evidence inserted
+    \item Team contributions verified
+    \item 12 Wiki pages published
+    \item Live URL and demo video added
+\end{enumerate}
 
 \end{document}
