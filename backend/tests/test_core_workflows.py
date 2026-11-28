@@ -139,6 +139,56 @@ def test_patient_cannot_create_clinical_or_billing_objects(client):
     assert external_report.status_code == 200
 
 
+def test_placeholder_creation_accepts_eight_digit_patient_id(client):
+    patient = register_patient(client)
+    headers = it_headers(client)
+    prescription = client.post(
+        "/api/v1/prescriptions",
+        headers=headers,
+        json={"patient_id": patient["patient_id"]},
+    )
+    assert prescription.status_code == 201
+
+    report = client.post(
+        "/api/v1/reports/medical",
+        headers=headers,
+        json={"patient_id": patient["patient_id"]},
+    )
+    assert report.status_code == 200
+
+
+def test_it_can_assign_assistant_to_doctor(client):
+    headers = it_headers(client)
+    doctor = client.post(
+        "/api/v1/staff",
+        headers=headers,
+        json={"name": "Assigned Doctor", "login_id": "1008", "password": "1234", "role": "DOCTOR"},
+    )
+    assert doctor.status_code == 201
+    assistant = client.post(
+        "/api/v1/staff",
+        headers=headers,
+        json={"name": "Assigned Assistant", "login_id": "1009", "password": "1234", "role": "ASSISTANT"},
+    )
+    assert assistant.status_code == 201
+
+    assignment = client.post(
+        "/api/v1/staff/assignments/assistants",
+        headers=headers,
+        json={
+            "assistant_id": assistant.json()["id"],
+            "doctor_id": doctor.json()["id"],
+        },
+    )
+    assert assignment.status_code == 200
+    assignments = client.get("/api/v1/staff/assignments/assistants", headers=headers)
+    assert assignments.status_code == 200
+    assert any(
+        item["assistant_id"] == assistant.json()["id"] and item["doctor_id"] == doctor.json()["id"]
+        for item in assignments.json()
+    )
+
+
 def test_24_hour_cancellation_boundary(engine):
     with Session(engine) as session:
         account = Account(login_id="8888", password_hash="x", role=AccountRole.DOCTOR)
